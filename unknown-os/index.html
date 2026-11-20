@@ -614,7 +614,7 @@ document.getElementById("reviewModal").onclick=e=>{if(e.target.id==="reviewModal
   async function cloudSaveNow(){
     if(!cloudUser||cloudHydrating)return;
     const payload=JSON.parse(JSON.stringify(D));
-    const {error}=await cloudClient.from("unknow_os_data").upsert({user_id:cloudUser.id,payload,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+    const {error}=await cloudClient.from("unknown_os_data").upsert({user_id:cloudUser.id,payload,updated_at:new Date().toISOString()},{onConflict:"user_id"});
     if(error){cstate(false,"CLOUD ERROR");cmsg("Cloud no disponible: "+error.message);return false}
     cstate(true,"CLOUD SYNCED");cmsg("Sincronizado · "+new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}));return true;
   }
@@ -624,8 +624,8 @@ document.getElementById("reviewModal").onclick=e=>{if(e.target.id==="reviewModal
   async function hydrateCloud(){
     if(!cloudUser)return;
     cloudHydrating=true;cstate(true,"CLOUD LOADING");cmsg("Cargando tu instancia...");
-    const {data,error}=await cloudClient.from("unknow_os_data").select("payload").eq("user_id",cloudUser.id).maybeSingle();
-    if(error){cloudHydrating=false;cstate(false,"CLOUD ERROR");cmsg("Revisa que la tabla y RLS estén configuradas.");return}
+    const {data,error}=await cloudClient.from("unknown_os_data").select("payload").eq("user_id",cloudUser.id).maybeSingle();
+    if(error){cloudHydrating=false;cstate(false,"CLOUD ERROR");cmsg("Error Supabase: "+error.message+" · Código: "+(error.code||"N/A"));return}
     if(data&&data.payload){
       const cloudData=data.payload||{};
       const hasLocal=(Array.isArray(D.trades)&&D.trades.length)||D.checkin;
