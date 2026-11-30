@@ -566,7 +566,7 @@ function reviewTrade(id){
   document.getElementById("reviewTitle").textContent="OPERACIÓN · "+t.time;
   document.getElementById("rvResult").textContent=t.result==="win"?"GANADA":t.result==="loss"?"PERDIDA":"TABLAS";
   document.getElementById("rvPnl").textContent=(t.pnl>=0?"+":"")+Number(t.pnl).toFixed(2)+"%";
-  document.getElementById("rvRisk").textContent=Number(t.risk).toFixed(2)+"%";
+  document.getElementById("rvRisk").textContent=t.risk!==null&&Number.isFinite(Number(t.risk))?Number(t.risk).toFixed(2)+"%":"—";
   document.getElementById("rvProcess").textContent=t.process+"/100";
   document.getElementById("rvBefore").textContent=t.before+"/10";document.getElementById("rvDuring").textContent=t.during+"/10";document.getElementById("rvAfter").textContent=t.after+"/10";
   document.getElementById("rvNotes").textContent=t.notes||"Sin notas.";
