@@ -9,6 +9,9 @@
   const floor2 = n => Math.floor((n + 1e-9) * 100) / 100;
 
   function mentalCap(){
+    // No check-in means the user is backfilling historical trades.
+    // Do not require a questionnaire or apply a mental execution cap to journal entries.
+    if (typeof D === "undefined" || !D.checkin) return null;
     try {
       const v = String(state()[1] || "0%").replace("%","");
       const n = Number(v);
@@ -20,6 +23,7 @@
     phase = Number(phase || ($("#phase") && $("#phase").value) || 1);
     const pnl = typeof phasePnl === "function" ? Number(phasePnl(phase) || 0) : 0;
     const capMental = mentalCap();
+    const historicalMode = capMental === null;
     let tierCap, marginCap = 1, blocked = false, reason = "";
 
     if (phase === 3) {
@@ -51,11 +55,14 @@
       }
     }
 
-    const maxRisk = blocked ? 0 : floor2(Math.min(capMental, tierCap, marginCap));
-    const effectiveReason = blocked ? reason : (capMental <= 0
-      ? "Sin autorización mental vigente: completa el chequeo y calcula el estado."
-      : reason + " El motor aplica el menor entre riesgo mental, zona de cuenta y margen restante.");
-    return {phase,pnl,remaining: phase===3 ? null : Math.max(0,6+pnl),mentalCap:capMental,tierCap,marginCap,maxRisk,blocked:blocked||maxRisk<=0,reason:effectiveReason};
+    const accountCap = floor2(Math.min(tierCap, marginCap));
+    const maxRisk = blocked ? 0 : historicalMode ? accountCap : floor2(Math.min(capMental, accountCap));
+    const effectiveReason = blocked ? reason : historicalMode
+      ? "MODO REGISTRO HISTÓRICO: puedes cargar operaciones anteriores sin cuestionario. El riesgo real se conserva tal como lo registres."
+      : (capMental <= 0
+        ? "El chequeo mental no autoriza nuevas ejecuciones. Puedes registrar operaciones históricas igualmente."
+        : reason + " El motor aplica el menor entre riesgo mental, zona de cuenta y margen restante.");
+    return {phase,pnl,remaining: phase===3 ? null : Math.max(0,6+pnl),mentalCap:capMental,tierCap,marginCap,maxRisk,accountCap,historicalMode,blocked:blocked||(!historicalMode&&maxRisk<=0),reason:effectiveReason};
   }
 
   function ensurePanel(){
@@ -71,7 +78,7 @@
         <div><small>PHASE P&L</small><strong id="arePnl">—</strong></div>
         <div><small>TO −6% LIMIT</small><strong id="areRemaining">—</strong></div>
         <div><small>MENTAL CAP</small><strong id="areMental">—</strong></div>
-        <div><small>MAX AUTHORIZED</small><strong id="areMax">—</strong></div>
+        <div><small>ACCOUNT CAP</small><strong id="areMax">—</strong></div>
       </div>
       <p id="areReason">El riesgo se calcula con las operaciones registradas manualmente.</p>
       <small class="are-foot">Cálculo basado en tu registro, no en el balance en vivo del broker. Slippage y pérdidas mayores al riesgo previsto pueden superar el límite.</small>`;
@@ -83,21 +90,25 @@
     const panel = ensurePanel();
     if (!panel) return;
     const r = accountRisk($("#phase") ? $("#phase").value : 1);
-    $("#areStatus").textContent = r.blocked ? "BLOCKED" : "AUTHORIZED";
+    $("#areStatus").textContent = r.blocked ? "BLOCKED" : r.historicalMode ? "HISTORICAL LOG" : "AUTHORIZED";
     $("#areStatus").className = r.blocked ? "blocked" : "";
     $("#arePnl").textContent = money(r.pnl);
     $("#areRemaining").textContent = r.remaining === null ? "N/A" : money(r.remaining);
-    $("#areMental").textContent = r.mentalCap.toFixed(2) + "%";
+    $("#areMental").textContent = r.mentalCap === null ? "N/A" : r.mentalCap.toFixed(2) + "%";
     $("#areMax").textContent = r.maxRisk.toFixed(2) + "%";
     $("#areReason").textContent = r.reason;
     $("#areMax").className = r.blocked ? "blocked" : "";
     const input = $("#trisk");
     if (input) {
-      input.max = r.maxRisk.toFixed(2);
-      if (Number(input.value) > r.maxRisk + 1e-9 || (Number(input.value) <= 0 && r.maxRisk > 0)) input.value = r.maxRisk.toFixed(2);
+      if (r.historicalMode) {
+        input.removeAttribute("max");
+      } else {
+        input.max = r.maxRisk.toFixed(2);
+        if (Number(input.value) > r.maxRisk + 1e-9 || (Number(input.value) <= 0 && r.maxRisk > 0)) input.value = r.maxRisk.toFixed(2);
+      }
     }
     const label = $("#formRisk");
-    if (label) label.textContent = "MAX RISK " + r.maxRisk.toFixed(2) + "%";
+    if (label) label.textContent = r.historicalMode ? "REGISTRO LIBRE · SIN CHEQUEO" : "MAX RISK " + r.maxRisk.toFixed(2) + "%";
     panel.style.borderColor = r.blocked ? "#58343a" : "#303030";
   }
 
@@ -120,7 +131,7 @@
   if ($("#phase")) $("#phase").addEventListener("change", updatePanel);
   if ($("#trisk")) $("#trisk").addEventListener("input", () => {
     const r = accountRisk($("#phase").value);
-    if (Number($("#trisk").value) > r.maxRisk) $("#trisk").value = r.maxRisk.toFixed(2);
+    if (!r.historicalMode && Number($("#trisk").value) > r.maxRisk) $("#trisk").value = r.maxRisk.toFixed(2);
     updatePanel();
   });
 
