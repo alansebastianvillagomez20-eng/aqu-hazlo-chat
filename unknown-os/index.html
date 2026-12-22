@@ -397,7 +397,7 @@ input[type=range],.ritual-list input{accent-color:#eee}
 <div class="checks"><label><input id="followed" type="checkbox" checked> SEGUÍ EL PLAN</label><label><input id="tfomo" type="checkbox"> FOMO</label><label><input id="revenge" type="checkbox"> VENGANZA</label></div>
 <div class="trade-photo">
   <div class="photo-head">
-    <div><div class="eyebrow">TRADE CAPTURASHOT</div><b>Evidencia visual</b><small>Guarda la captura junto con esta operación.</small></div>
+    <div><div class="eyebrow">TRADINGVIEW / CHART</div><b>Gráfico y setup</b><small>Captura visual de la operación.</small></div>
     <label class="upload-btn" for="tradeImage">+ ADD CAPTURASHOT</label>
     <input id="tradeImage" type="file" accept="image/png,image/jpeg,image/webp" hidden>
   </div>
@@ -409,6 +409,16 @@ input[type=range],.ritual-list input{accent-color:#eee}
     </div>
     <img id="photoPreview" alt="Vista previa de la captura de la operación" hidden>
     <button type="button" class="remove-photo" id="removePhoto" hidden>×</button>
+  </div>
+  <div class="photo-head" style="margin-top:14px">
+    <div><div class="eyebrow">MATCH-TRADER / EXECUTION</div><b>Detalles de ejecución</b><small>Captura con datos, precios, P&L y horarios.</small></div>
+    <label class="upload-btn" for="matchImage">+ MATCH-TRADER</label>
+    <input id="matchImage" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+  </div>
+  <div class="photo-drop" id="matchPhotoDrop">
+    <div class="photo-placeholder" id="matchPhotoPlaceholder"><div class="upload-icon">↑</div><b>Captura de Match-Trader</b><span>JPG, PNG o WEBP · Máximo 12 MB</span></div>
+    <img id="matchPhotoPreview" alt="Captura de detalles Match-Trader" hidden>
+    <button type="button" class="remove-photo" id="removeMatchPhoto" hidden>×</button>
   </div>
 </div>
 <label>NOTAS<textarea id="notes" placeholder="Qué hiciste bien / qué mejorarías..."></textarea></label><button class="btn primary full" type="submit">REGISTRAR OPERACIÓN →</button></form>
@@ -519,6 +529,17 @@ function setPhoto(file){
 }
 $("#tradeImage").onchange=e=>setPhoto(e.target.files[0]);
 $("#removePhoto").onclick=clearPhoto;
+let pendingMatchImage="";
+function clearMatchPhoto(){pendingMatchImage="";$("#matchImage").value="";$("#matchPhotoPreview").hidden=true;$("#matchPhotoPreview").removeAttribute("src");$("#matchPhotoPlaceholder").hidden=false;$("#removeMatchPhoto").hidden=true}
+function setMatchPhoto(file){
+ if(!file)return;
+ if(!/^image\/(png|jpe?g|webp)$/i.test(file.type)||file.size>12*1024*1024){alert("Usa JPG, PNG o WEBP de máximo 12 MB.");return}
+ const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*scale),h=Math.round(img.height*scale),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);pendingMatchImage=c.toDataURL("image/jpeg",.78);$("#matchPhotoPreview").src=pendingMatchImage;$("#matchPhotoPreview").hidden=false;$("#matchPhotoPlaceholder").hidden=true;$("#removeMatchPhoto").hidden=false};img.src=reader.result};reader.readAsDataURL(file);
+}
+$("#matchImage").onchange=e=>setMatchPhoto(e.target.files[0]);
+$("#removeMatchPhoto").onclick=clearMatchPhoto;
+const matchDrop=$("#matchPhotoDrop");["dragenter","dragover"].forEach(ev=>matchDrop.addEventListener(ev,e=>{e.preventDefault();matchDrop.classList.add("drag")}));["dragleave","drop"].forEach(ev=>matchDrop.addEventListener(ev,e=>{e.preventDefault();matchDrop.classList.remove("drag")}));matchDrop.addEventListener("drop",e=>setMatchPhoto(e.dataTransfer.files[0]));
+
 const drop=$("#photoDrop");["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("drag")}));["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("drag")}));drop.addEventListener("drop",e=>setPhoto(e.dataTransfer.files[0]));
 
 
@@ -547,13 +568,54 @@ ocrRun.addEventListener("click",async()=>{
     }
     await worker.terminate();
     ocrText.value=all.join("\n\n");
-    ocrStatus.textContent="OCR terminado. "+historyFiles.length+" captura(s) procesada(s). Revisa el texto antes de registrar.";
+    const parsed=parseMatchTraderOCR(ocrText.value);
+    ocrStatus.textContent="OCR terminado. Datos reconocidos y prellenados cuando fue posible. Verifica importes y horarios CDMX antes de registrar.";
   }catch(err){ocrStatus.textContent="No se pudo ejecutar el OCR. Comprueba tu conexión e inténtalo de nuevo.";console.error(err)}
   finally{ocrRun.disabled=!historyFiles.length}
 });
+
+// Convert Match-Trader Dubai timestamps (Asia/Dubai) to Mexico City local time.
+function dubaiToCDMX(dateText,timeText){
+  const m=(dateText||"").match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);
+  if(!m||!timeText)return null;
+  const [,dd,mm,yyyy]=m, tm=timeText.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if(!tm)return null;
+  const iso=yyyy+"-"+mm.padStart(2,"0")+"-"+dd.padStart(2,"0")+"T"+tm[1].padStart(2,"0")+":"+tm[2]+":"+(tm[3]||"00")+"+04:00";
+  const d=new Date(iso);if(Number.isNaN(d.getTime()))return null;
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(d);
+  const v=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+  return {date:v.year+"-"+v.month+"-"+v.day,time:v.hour+":"+v.minute+":"+v.second};
+}
+function parseMatchTraderOCR(text){
+  const clean=text.replace(/,/g,"").replace(/\s+/g," ");
+  const pick=(re)=>{const m=clean.match(re);return m?m[1]:null};
+  const openDate=pick(/Open Time\s*(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{4})/i);
+  const openTime=pick(/Open Time\s*\d{1,2}[/.\-]\d{1,2}[/.\-]\d{4}\s+(\d{1,2}:\d{2}(?::\d{2})?)/i);
+  const closeDate=pick(/Close Time\s*(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{4})/i);
+  const closeTime=pick(/Close Time\s*\d{1,2}[/.\-]\d{1,2}[/.\-]\d{4}\s+(\d{1,2}:\d{2}(?::\d{2})?)/i);
+  const open=openDate&&openTime?dubaiToCDMX(openDate,openTime):null;
+  const close=closeDate&&closeTime?dubaiToCDMX(closeDate,closeTime):null;
+  const symbol=pick(/(?:Details of\s+[A-Z0-9]+\s+)?([A-Z]{6})\s+(?:Buy|Sell)/i)||pick(/\b(EURUSD|GBPUSD|USDJPY|XAUUSD|AUDUSD|USDCAD|NZDUSD)\b/i);
+  const side=pick(/\b(Buy|Sell)\b/i);
+  const profit=pick(/Profit\s*(-?\d+(?:\.\d+)?)/i);
+  const volume=pick(/Volume\s*(\d+(?:\.\d+)?)/i);
+  const commission=pick(/Commission\s*(-?\d+(?:\.\d+)?)/i);
+  const reason=pick(/Reason\s*(SL|TP|Stop Loss|Take Profit|[A-Za-z]+)/i);
+  const openPrice=pick(/Open Price\s*(\d+(?:\.\d+)?)/i);
+  const closePrice=pick(/Close Price\s*(\d+(?:\.\d+)?)/i);
+  const stop=pick(/Stop Loss\s*(\d+(?:\.\d+)?)/i);
+  const target=pick(/Take Profit\s*(\d+(?:\.\d+)?)/i);
+  if(symbol)$("#tradeSymbol").value=symbol.toUpperCase();
+  if(side)$("#tradeSide").value=side.toLowerCase();
+  if(profit!==null){$("#tpnlUsd").value=Number(profit);$("#tpnl").value=(Number(profit)/100).toFixed(2);$("#tr").value=Number(profit)>0?"win":Number(profit)<0?"loss":"be"}
+  if(open)$("#tradeDate").value=open.date;
+  const meta=[open?"Apertura CDMX: "+open.date+" "+open.time:null,close?"Cierre CDMX: "+close.date+" "+close.time:null,volume?"Volumen: "+volume:null,openPrice?"Open: "+openPrice:null,closePrice?"Close: "+closePrice:null,stop?"SL: "+stop:null,target?"TP: "+target:null,commission?"Comisión: "+commission:null,reason?"Motivo: "+reason:null].filter(Boolean);
+  if(meta.length)$("#notes").value=[$("#notes").value.trim(),meta.join(" · ")].filter(Boolean).join("\n");
+  return {open,close,volume,commission,reason,openPrice,closePrice};
+}
 $("#tpnlUsd").addEventListener("input",()=>{$("#tpnl").value=(Number($("#tpnlUsd").value||0)/100).toFixed(2)});
 const localTradeDate=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};$("#tradeDate").value=localTradeDate();
-$("#tradeForm").onsubmit=e=>{e.preventDefault();let[,risk]=state();if(risk==="0%"||risk==="—"||dailyKill()||weekLosses()>=3||$("#quality").value==="gamma"){console.warn("Registro guardado para revisión; la autorización de ejecución no está activa o el setup es GAMMA.");}let t={id:Date.now(),date:$("#tradeDate").value||localTradeDate(),time:new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}),result:$("#tr").value,symbol:$("#tradeSymbol").value.trim().toUpperCase(),side:$("#tradeSide").value,risk:null,pnl:+$("#tpnl").value,pnlUsd:+$("#tpnlUsd").value,before:+$("#before").value,during:+$("#during").value,after:+$("#after").value,followed:$("#followed").checked,fomo:$("#tfomo").checked,revenge:$("#revenge").checked,notes:$("#notes").value.trim(),image:pendingImage,phase:+$("#phase").value,quality:$("#quality").value};t.process=ps(t);D.trades.push(t);D.checkin=null;save();e.target.reset();$("#tradeDate").value=localTradeDate();$("#followed").checked=true;$("#quality").value="alpha";clearPhoto();render()};
+$("#tradeForm").onsubmit=e=>{e.preventDefault();let[,risk]=state();if(risk==="0%"||risk==="—"||dailyKill()||weekLosses()>=3||$("#quality").value==="gamma"){console.warn("Registro guardado para revisión; la autorización de ejecución no está activa o el setup es GAMMA.");}let t={id:Date.now(),date:$("#tradeDate").value||localTradeDate(),time:new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",timeZone:"America/Mexico_City"}),result:$("#tr").value,symbol:$("#tradeSymbol").value.trim().toUpperCase(),side:$("#tradeSide").value,risk:null,pnl:+$("#tpnl").value,pnlUsd:+$("#tpnlUsd").value,before:+$("#before").value,during:+$("#during").value,after:+$("#after").value,followed:$("#followed").checked,fomo:$("#tfomo").checked,revenge:$("#revenge").checked,notes:$("#notes").value.trim(),image:pendingImage,matchImage:pendingMatchImage,phase:+$("#phase").value,quality:$("#quality").value};t.process=ps(t);D.trades.push(t);D.checkin=null;save();e.target.reset();$("#tradeDate").value=localTradeDate();$("#followed").checked=true;$("#quality").value="alpha";clearPhoto();clearMatchPhoto();render()};
 $("#export").onclick=()=>{let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:"application/json"}));a.download="Unknow OS-backup.json";a.click()};
 $("#import").onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{D=JSON.parse(r.result);save();render();alert("Backup importado correctamente.")}catch{alert("Backup inválido.")}};r.readAsText(f)};
 $("#reset").onclick=()=>{if(confirm("¿Borrar todo el historial local?")){D={checkin:null,trades:[],fundingPhase:1};save();render()}};
