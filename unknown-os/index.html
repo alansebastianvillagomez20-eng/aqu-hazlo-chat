@@ -247,6 +247,31 @@ input[type=range],.ritual-list input{accent-color:#eee}
 .state h2{animation:softGlitch 7s infinite}
 @keyframes softGlitch{0%,94%,100%{text-shadow:0 0 22px rgba(255,255,255,.08);transform:translateX(0)}95%{text-shadow:-2px 0 #fff,2px 0 #777;transform:translateX(1px)}97%{text-shadow:2px 0 #aaa,-2px 0 #fff;transform:translateX(-1px)}}
 @media(max-width:650px){.boot-content:before{font-size:6px;letter-spacing:.08em}.boot-screen:after{font-size:6px}.candle-scene:before,.candle-scene:after{opacity:.08}.hero:before{opacity:.09}}
+
+/* MATCH-TRADER FIRST TRADE ARCHIVE */
+.trade-archive{display:grid;gap:12px;margin-top:14px}
+.archive-trade{border:1px solid #29343b;background:linear-gradient(145deg,#0b1014,#080b0e);border-radius:10px;padding:14px;display:grid;gap:12px}
+.archive-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;letter-spacing:.08em}
+.archive-top b{font-size:17px;letter-spacing:.12em}
+.archive-meta,.archive-details{color:#7e8990;font:10px ui-monospace,monospace;margin-top:7px;line-height:1.5;overflow-wrap:anywhere}
+.archive-pnl{font:700 22px ui-monospace,monospace;margin-top:12px}
+.archive-pnl small{font-size:11px;color:#879199;font-weight:400}
+.archive-evidence{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.archive-evidence>div{min-height:90px;border:1px dashed #37434b;border-radius:7px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#070a0d}
+.archive-evidence img{width:100%;height:150px;object-fit:contain;cursor:zoom-in;filter:grayscale(1)}
+.evidence-empty,.archive-empty{color:#67727a;font-size:9px;letter-spacing:.1em;text-align:center;padding:20px}
+.archive-note{white-space:pre-wrap;color:#c0c8ce;font-size:11px;line-height:1.5;margin:10px 0 0}
+.archive-edit{width:100%;border:1px solid #56616a!important;color:#e5e9ec!important;background:#151b20!important;letter-spacing:.1em;font-size:10px}
+.trade-editor-panel{max-width:620px!important;max-height:90vh;overflow:auto}
+.trade-editor-panel>p{color:#858f96;font-size:11px;line-height:1.5}
+.edit-evidence-block{border:1px solid #303a42;background:#0b1014;border-radius:8px;padding:12px;margin:12px 0;display:grid;gap:9px}
+.edit-evidence-block>b,.edit-note-label{font-size:9px;letter-spacing:.13em;color:#aab3b9}
+.edit-evidence-block .upload-btn{display:inline-flex;width:max-content;max-width:100%}
+.edit-evidence-preview{width:100%;max-height:240px;object-fit:contain;border:1px solid #34404a;border-radius:6px;filter:grayscale(1)}
+.edit-note-label{display:grid;gap:8px;margin:14px 0}
+#editTradeNote{width:100%;background:#070b0f;border:1px solid #303a42;border-radius:7px;color:#e4e9ed;padding:12px;resize:vertical;font:12px ui-monospace,monospace}
+#tradeImportStatus{color:#a8b1b8}
+@media(max-width:560px){.archive-evidence img{height:110px}.archive-trade{padding:11px}.archive-top{font-size:11px}}
 </style>
 </head>
 <body>
@@ -767,7 +792,7 @@ document.getElementById("reviewModal").onclick=e=>{if(e.target.id==="reviewModal
           risk:null,
           pnl:profit/100,
           pnlUsd:profit,
-          commission:Number(p.commission??0),
+          commission:Number(p.commission??0),volume:p.volume??null,closeReason:p.closeReason??p.reason??"",openPrice:p.openPrice??null,closePrice:p.closePrice??null,stopLoss:p.stopLoss??null,takeProfit:p.takeProfit??null,
           matchOpenTimeCDMX:openMs?new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",dateStyle:"short",timeStyle:"medium",hour12:false}).format(new Date(openMs)):"",
           matchCloseTimeCDMX:String(p.closeTimeCDMX||""),
           before:3,during:3,after:3,
@@ -787,9 +812,9 @@ document.getElementById("reviewModal").onclick=e=>{if(e.target.id==="reviewModal
         const saved=await cloudSaveNow();
         if(!saved)throw new Error("Importación guardada localmente, pero la sincronización Cloud falló. Pulsa SYNC NOW.");
       }
-      output.textContent="IMPORTACIÓN COMPLETADA · "+added+" nuevas · "+duplicates+" duplicadas omitidas · "+positions.length+" recibidas. P&L tomado de Profit; comisión informativa. Horarios CDMX. Añade las capturas desde la revisión del trade.";
+      output.textContent="IMPORTACIÓN COMPLETADA · "+added+" nuevas · "+duplicates+" duplicadas omitidas · "+positions.length+" recibidas. P&L tomado de Profit; comisión informativa. Horarios CDMX.";const tradeStatus=document.getElementById("tradeImportStatus");if(tradeStatus)tradeStatus.textContent=output.textContent;
     }catch(err){
-      output.textContent="ERROR DE IMPORTACIÓN: "+(err?.message||"No se pudieron importar las operaciones.");
+      output.textContent="ERROR DE IMPORTACIÓN: "+(err?.message||"No se pudieron importar las operaciones.");const tradeStatus=document.getElementById("tradeImportStatus");if(tradeStatus)tradeStatus.textContent=output.textContent;
     }finally{button.disabled=false}
   };
   document.getElementById("cloudSignOut").onclick=async()=>{await cloudClient.auth.signOut();cloudUser=null;cstate(false,"CLOUD OFFLINE");cmsg("Sesión cerrada. Tus datos locales siguen en este dispositivo.");document.getElementById("cloudUser").style.display="none"};
