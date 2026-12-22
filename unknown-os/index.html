@@ -700,7 +700,7 @@ document.getElementById("reviewModal").onclick=e=>{if(e.target.id==="reviewModal
       <button id="cloudSignUp" type="button">CREAR CUENTA</button>
     </div>
     <div id="cloudStatus" class="cloud-status"></div>
-    <div id="cloudUser" class="cloud-user"><b id="cloudUserEmail">—</b><br><button id="cloudSyncNow" type="button">SYNC NOW</button> <button id="matchTraderTest" type="button">TEST MATCH-TRADER</button> <button id="cloudSignOut" type="button">CERRAR SESIÓN</button><div id="matchTraderStatus" class="cloud-status" style="margin-top:10px"></div></div>
+    <div id="cloudUser" class="cloud-user"><b id="cloudUserEmail">—</b><br><button id="cloudSyncNow" type="button">SYNC NOW</button> <button id="matchTraderTest" type="button">TEST MATCH-TRADER</button> <button id="matchTraderImport" type="button">IMPORTAR OPERACIONES</button> <button id="cloudSignOut" type="button">CERRAR SESIÓN</button><div id="matchTraderStatus" class="cloud-status" style="margin-top:10px"></div></div>
   </div>
 </div><script id="unknow-cloud-js">
 (function(){
@@ -792,6 +792,81 @@ document.getElementById("reviewModal").onclick=e=>{if(e.target.id==="reviewModal
       output.textContent="CONEXIÓN OK · "+rows.length+" operaciones recibidas. "+(preview.length?"Muestra: "+preview.join(" | "):"No hay operaciones en el periodo consultado.")+" No se guardó ni modificó ningún trade.";
     }catch(err){
       output.textContent="ERROR DE CONEXIÓN: "+(err?.message||"No se pudo consultar Match-Trader.");
+    }finally{button.disabled=false}
+  };
+  document.getElementById("matchTraderImport").onclick=async()=>{
+    const button=document.getElementById("matchTraderImport");
+    const output=document.getElementById("matchTraderStatus");
+    button.disabled=true;output.textContent="Importando operaciones cerradas...";
+    try{
+      const {data:sessionData,error:sessionError}=await cloudClient.auth.getSession();
+      if(sessionError||!sessionData.session)throw new Error("Inicia sesión en Unknow OS.");
+      const {data,error}=await cloudClient.functions.invoke("match-trader-sync",{body:{}});
+      if(error)throw error;
+      if(!data||data.success!==true)throw new Error(data?.error||"Respuesta inesperada de Match-Trader.");
+      const positions=Array.isArray(data.positions)?data.positions:[];
+      let added=0,duplicates=0;
+      for(const p of positions){
+        const externalId=String(p.id??"");
+        if(!externalId)continue;
+        const symbol=String(p.alias||p.symbol||"").toUpperCase();
+        const sideRaw=String(p.side||"").toUpperCase();
+        const side=sideRaw==="BUY"?"buy":sideRaw==="SELL"?"sell":sideRaw.toLowerCase();
+        // Match-Trader's displayed Profit is the journal P&L; commission is stored separately for reference.
+        const profit=Number(p.profit??p.netProfit??0);
+        const closeMs=Number(p.closeTime);
+        const openMs=Number(p.openTime);
+        if(!symbol||!Number.isFinite(profit)||!Number.isFinite(closeMs))continue;
+        const closeDate=new Date(closeMs);
+        const dateParts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(closeDate);
+        const part=(type)=>dateParts.find(x=>x.type===type)?.value||"";
+        const tradeDate=part("year")+"-"+part("month")+"-"+part("day");
+        const time=new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",hour:"2-digit",minute:"2-digit",hour12:false}).format(closeDate);
+        const alreadyImported=D.trades.some(t=>String(t.matchTraderId||"")===externalId);
+        const alreadyManual=D.trades.some(t=>
+          !t.matchTraderId &&
+          String(t.symbol||"").toUpperCase()===symbol &&
+          String(t.side||"").toLowerCase()===side &&
+          String(t.date||"")===tradeDate &&
+          Math.abs(Number(t.pnlUsd||0)-profit)<0.011 &&
+          (!t.time||Math.abs((Number(t.time.split(":")[0])*60+Number(t.time.split(":")[1]))-(Number(time.split(":")[0])*60+Number(time.split(":")[1])))<=2)
+        );
+        if(alreadyImported||alreadyManual){duplicates++;continue}
+        const t={
+          id:Date.now()+added,
+          matchTraderId:externalId,
+          source:"match-trader",
+          date:tradeDate,
+          time,
+          result:profit>0?"win":profit<0?"loss":"be",
+          symbol,
+          side,
+          risk:null,
+          pnl:profit/100,
+          pnlUsd:profit,
+          commission:Number(p.commission??0),
+          matchOpenTimeCDMX:openMs?new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",dateStyle:"short",timeStyle:"medium",hour12:false}).format(new Date(openMs)):"",
+          matchCloseTimeCDMX:String(p.closeTimeCDMX||""),
+          before:3,during:3,after:3,
+          followed:true,fomo:false,revenge:false,
+          notes:"Importado de Match-Trader. Revisión psicológica pendiente. P&L tomado de Profit; comisión conservada como dato informativo, sin restarla de nuevo.",
+          image:null,matchImage:null,
+          phase:3,
+          quality:"beta"
+        };
+        t.process=ps(t);
+        D.trades.push(t);
+        added++;
+      }
+      if(added){
+        D.trades.sort((a,b)=>(String(a.date||"")+" "+String(a.time||"")).localeCompare(String(b.date||"")+" "+String(b.time||"")));
+        localWrite();render();
+        const saved=await cloudSaveNow();
+        if(!saved)throw new Error("Importación guardada localmente, pero la sincronización Cloud falló. Pulsa SYNC NOW.");
+      }
+      output.textContent="IMPORTACIÓN COMPLETADA · "+added+" nuevas · "+duplicates+" duplicadas omitidas · "+positions.length+" recibidas. P&L tomado de Profit; comisión informativa. Horarios CDMX. Añade las capturas desde la revisión del trade.";
+    }catch(err){
+      output.textContent="ERROR DE IMPORTACIÓN: "+(err?.message||"No se pudieron importar las operaciones.");
     }finally{button.disabled=false}
   };
   document.getElementById("cloudSignOut").onclick=async()=>{await cloudClient.auth.signOut();cloudUser=null;cstate(false,"CLOUD OFFLINE");cmsg("Sesión cerrada. Tus datos locales siguen en este dispositivo.");document.getElementById("cloudUser").style.display="none"};
