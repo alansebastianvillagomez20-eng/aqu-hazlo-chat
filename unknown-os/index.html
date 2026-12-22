@@ -700,7 +700,7 @@ document.getElementById("reviewModal").onclick=e=>{if(e.target.id==="reviewModal
       <button id="cloudSignUp" type="button">CREAR CUENTA</button>
     </div>
     <div id="cloudStatus" class="cloud-status"></div>
-    <div id="cloudUser" class="cloud-user"><b id="cloudUserEmail">—</b><br><button id="cloudSyncNow" type="button">SYNC NOW</button> <button id="cloudSignOut" type="button">CERRAR SESIÓN</button></div>
+    <div id="cloudUser" class="cloud-user"><b id="cloudUserEmail">—</b><br><button id="cloudSyncNow" type="button">SYNC NOW</button> <button id="matchTraderTest" type="button">TEST MATCH-TRADER</button> <button id="cloudSignOut" type="button">CERRAR SESIÓN</button><div id="matchTraderStatus" class="cloud-status" style="margin-top:10px"></div></div>
   </div>
 </div><script id="unknow-cloud-js">
 (function(){
@@ -772,6 +772,28 @@ document.getElementById("reviewModal").onclick=e=>{if(e.target.id==="reviewModal
     cloudUser=data.user;document.getElementById("cloudUserEmail").textContent=email;document.getElementById("cloudUser").style.display="block";await hydrateCloud();
   };
   document.getElementById("cloudSyncNow").onclick=()=>cloudSaveNow();
+  document.getElementById("matchTraderTest").onclick=async()=>{
+    const button=document.getElementById("matchTraderTest");
+    const output=document.getElementById("matchTraderStatus");
+    button.disabled=true;output.textContent="Consultando historial de Match-Trader...";
+    try{
+      const {data:sessionData,error:sessionError}=await cloudClient.auth.getSession();
+      if(sessionError||!sessionData.session)throw new Error("Inicia sesión en Unknow OS antes de conectar Match-Trader.");
+      const {data,error}=await cloudClient.functions.invoke("match-trader-sync",{body:{}});
+      if(error)throw error;
+      if(!data||data.success!==true)throw new Error(data?.error||"Respuesta inesperada de Match-Trader.");
+      const rows=Array.isArray(data.positions)?data.positions:[];
+      const preview=rows.slice(0,5).map(p=>{
+        const symbol=String(p.alias||p.symbol||"—");
+        const side=String(p.side||"—");
+        const pnl=Number(p.netProfit??p.profit??0);
+        return symbol+" "+side+" · "+(p.closeTimeCDMX||"hora no disponible")+" · "+(Number.isFinite(pnl)?pnl.toFixed(2):"—")+" USD";
+      });
+      output.textContent="CONEXIÓN OK · "+rows.length+" operaciones recibidas. "+(preview.length?"Muestra: "+preview.join(" | "):"No hay operaciones en el periodo consultado.")+" No se guardó ni modificó ningún trade.";
+    }catch(err){
+      output.textContent="ERROR DE CONEXIÓN: "+(err?.message||"No se pudo consultar Match-Trader.");
+    }finally{button.disabled=false}
+  };
   document.getElementById("cloudSignOut").onclick=async()=>{await cloudClient.auth.signOut();cloudUser=null;cstate(false,"CLOUD OFFLINE");cmsg("Sesión cerrada. Tus datos locales siguen en este dispositivo.");document.getElementById("cloudUser").style.display="none"};
   cloudClient.auth.onAuthStateChange(async(event,session)=>{
     if(event==="SIGNED_IN"&&session&&!cloudUser){cloudUser=session.user;document.getElementById("cloudUserEmail").textContent=cloudUser.email||"PRIVATE USER";document.getElementById("cloudUser").style.display="block";await hydrateCloud()}
