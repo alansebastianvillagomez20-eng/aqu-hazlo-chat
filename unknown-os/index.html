@@ -376,53 +376,17 @@ input[type=range],.ritual-list input{accent-color:#eee}
 </section>
 
 <section class="page" id="trades">
-<div class="intro"><small>03 / REGISTRO DE OPERACIONES</small><h2>Registra la operación.</h2><p>El resultado es secundario. Aquí medimos si ejecutaste como el trader que quieres ser.</p></div>
-<div class="card" id="importCenter" style="margin-bottom:12px">
-  <div class="head"><div><div class="eyebrow">IMPORT CENTER / OCR</div><h3>Importar historial desde capturas</h3></div><strong>IMG → DATA</strong></div>
-  <p>Sube una o varias capturas de Match-Trader. El OCR extrae el texto visible para ayudarte a preparar los registros. Revisa siempre los datos antes de guardarlos; las capturas de TradingView sirven como evidencia, no como historial de ejecuciones.</p>
-  <label class="upload-btn" for="historyImages">+ SUBIR CAPTURAS</label>
-  <input id="historyImages" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
-  <div id="ocrStatus" class="field-hint" aria-live="polite">Esperando capturas · JPG, PNG o WEBP · Máximo 8 imágenes de 12 MB cada una.</div>
-  <div id="ocrThumbs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
-  <button class="btn primary full" type="button" id="runOcr" disabled>ANALIZAR CAPTURAS ↗</button>
-  <label style="display:block;margin-top:14px;font-size:8px;color:#888;letter-spacing:.12em">TEXTO RECONOCIDO · REVISA ANTES DE USAR
-    <textarea id="ocrText" rows="6" placeholder="El texto detectado aparecerá aquí. Puedes corregirlo o copiarlo para revisar las operaciones." style="display:block;width:100%;margin-top:7px;background:#070b0f;border:1px solid #26323a;border-radius:6px;color:#e2e9ed;padding:10px"></textarea>
-  </label>
-  <p class="field-hint">El OCR no confirma por sí solo el número de operaciones ni sus resultados. Después de revisar el texto, registra cada operación en el formulario de abajo. La importación masiva estructurada se habilitará cuando validemos los formatos reales de tu historial.</p>
-</div><div class="lock" id="lock"><b>⛔ TRADING LOCKED</b><span>Haz un check-in válido para poder registrar una operación.</span></div>
-<form class="card trade" id="tradeForm"><div class="head"><div><div class="eyebrow">NUEVA OPERACIÓN</div><h3>Registrar operación</h3></div><strong id="formRisk">Risk —</strong></div>
-<div class="formgrid"><label>FECHA DEL TRADE<input id="tradeDate" type="date" required></label><label>INSTRUMENTO<input id="tradeSymbol" type="text" placeholder="EURUSD"></label><label>DIRECCIÓN<select id="tradeSide"><option value="buy">BUY · COMPRA</option><option value="sell">SELL · VENTA</option></select></label><label>RESULTADO<select id="tr"><option value="win">GANADA</option><option value="loss">PERDIDA</option><option value="be">TABLAS</option></select></label><label>BENEFICIO / PÉRDIDA USD<input id="tpnlUsd" type="number" step=".01" placeholder="Ej. 250 o -150"></label><label>P&L %<input id="tpnl" type="number" step=".01" value="0" readonly><small class="field-hint">Calculado sobre una cuenta de $10,000 USD</small></label><label>FASE DE FONDEO<select id="phase"><option value="1">FASE 1 · 10K</option><option value="2">FASE 2 · 10K</option><option value="3">REAL · 10K</option></select></label>
-<label>CALIDAD DEL SETUP<select id="quality"><option value="alpha">ALPHA · ALTA</option><option value="beta">BETA · MEDIA</option><option value="gamma">GAMMA · BAJA</option></select></label></div>
-<div class="formgrid"><label>EMOCIÓN ANTES<input id="before" type="number" min="1" max="10" value="3"></label><label>EMOCIÓN DURANTE<input id="during" type="number" min="1" max="10" value="3"></label><label>EMOCIÓN DESPUÉS<input id="after" type="number" min="1" max="10" value="3"></label></div>
-<div class="checks"><label><input id="followed" type="checkbox" checked> SEGUÍ EL PLAN</label><label><input id="tfomo" type="checkbox"> FOMO</label><label><input id="revenge" type="checkbox"> VENGANZA</label></div>
-<div class="trade-photo">
-  <div class="photo-head">
-    <div><div class="eyebrow">TRADINGVIEW / CHART</div><b>Gráfico y setup</b><small>Captura visual de la operación.</small></div>
-    <label class="upload-btn" for="tradeImage">+ ADD CAPTURASHOT</label>
-    <input id="tradeImage" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-  </div>
-  <div class="photo-drop" id="photoDrop">
-    <div class="photo-placeholder" id="photoPlaceholder">
-      <div class="upload-icon">↑</div>
-      <b>Arrastra tu captura aquí</b>
-      <span>o usa “Agregar captura” · JPG, PNG o WEBP</span>
-    </div>
-    <img id="photoPreview" alt="Vista previa de la captura de la operación" hidden>
-    <button type="button" class="remove-photo" id="removePhoto" hidden>×</button>
-  </div>
-  <div class="photo-head" style="margin-top:14px">
-    <div><div class="eyebrow">MATCH-TRADER / EXECUTION</div><b>Detalles de ejecución</b><small>Captura con datos, precios, P&L y horarios.</small></div>
-    <label class="upload-btn" for="matchImage">+ MATCH-TRADER</label>
-    <input id="matchImage" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-  </div>
-  <div class="photo-drop" id="matchPhotoDrop">
-    <div class="photo-placeholder" id="matchPhotoPlaceholder"><div class="upload-icon">↑</div><b>Captura de Match-Trader</b><span>JPG, PNG o WEBP · Máximo 12 MB</span></div>
-    <img id="matchPhotoPreview" alt="Captura de detalles Match-Trader" hidden>
-    <button type="button" class="remove-photo" id="removeMatchPhoto" hidden>×</button>
-  </div>
+<div class="intro"><small>03 / REGISTRO DE OPERACIONES</small><h2>Trade archive.</h2><p>Historial sincronizado directamente desde Match-Trader. Los datos de ejecución son de solo lectura; tú agregas evidencia y contexto.</p></div>
+<div class="card" style="margin-bottom:14px">
+  <div class="head"><div><div class="eyebrow">MATCH-TRADER / LIVE HISTORY</div><h3>Operaciones cerradas</h3></div><strong>API → LOG</strong></div>
+  <p>Importa las operaciones cerradas de tu cuenta fondeada. Se identifican por su ID de Match-Trader para evitar duplicados. Fechas y horas convertidas a CDMX.</p>
+  <button class="btn primary full" type="button" id="tradeImportNow">SINCRONIZAR HISTORIAL ↗</button>
+  <div id="tradeImportStatus" class="field-hint" aria-live="polite" style="margin-top:10px">Esperando sincronización. Tus notas e imágenes existentes se conservan al actualizar una operación.</div>
 </div>
-<label>NOTAS<textarea id="notes" placeholder="Qué hiciste bien / qué mejorarías..."></textarea></label><button class="btn primary full" type="submit">REGISTRAR OPERACIÓN →</button></form>
-<div class="card table"><div class="head"><div><div class="eyebrow">HISTORIAL DE SESIÓN</div><h3>Operaciones recientes</h3></div><span id="total">0 trades</span></div><div class="scroll"><table><thead><tr><th>FECHA</th><th>CAPTURA</th><th>RESULTADO</th><th>P&L</th><th>RISK</th><th>QUALITY</th><th>PROCESO</th><th>NOTAS</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="card table">
+  <div class="head"><div><div class="eyebrow">FUNDED ACCOUNT / ARCHIVE</div><h3>Registro de operaciones</h3></div><span id="total">0 operaciones</span></div>
+  <div id="tradeArchive" class="trade-archive"><div class="archive-empty">Todavía no hay operaciones importadas.</div></div>
+</div>
 </section>
 
 <section class="page" id="analytics">
@@ -503,7 +467,26 @@ function weekLosses(){let now=new Date(),dayN=now.getDay()||7, start=new Date(no
 function dailyKill(){return loss()>=2||pnl()<=-1}
 function renderFunding(){[1,2].forEach(ph=>{let p=phasePnl(ph),pct=Math.max(0,Math.min(100,(p/6)*100)),[txt,cls]=phaseState(ph);$("#phasePnl"+ph).textContent=(p>=0?"+":"")+p.toFixed(2)+"%";$("#phaseBar"+ph).style.width=pct+"%";$("#phaseStatus"+ph).textContent="FASE "+ph+" · "+txt;$("#phaseStatus"+ph).className="phase-status "+cls});let real=phasePnl(3);$("#phasePnl3").textContent=(real>=0?"+":"")+real.toFixed(2)+"%";$("#phaseBar3").style.width=Math.max(0,Math.min(100,50+real*10))+"%";$("#phaseStatus3").textContent=real< -6?"REAL · DEFENSA MÁXIMA":"REAL · PROTECCIÓN DE CAPITAL";$("#bufferPnl1").textContent=(phasePnl(1)>=0?"+":"")+phasePnl(1).toFixed(2)+"%";$("#bufferPnl2").textContent=(phasePnl(2)>=0?"+":"")+phasePnl(2).toFixed(2)+"%";$("#buffer1").textContent=Math.max(0,6+phasePnl(1)).toFixed(2)+"%";$("#buffer2").textContent=Math.max(0,6+phasePnl(2)).toFixed(2)+"%";let dl=dailyKill();$("#dailyLosses").textContent=loss();$("#dailyPnl").textContent=(pnl()>=0?"+":"")+pnl().toFixed(2)+"%";$("#weeklyLosses").textContent=weekLosses();$("#dailyLockState").textContent=dl?"LOCKED":"ARMED";$("#killMessage").textContent=dl?"KILL SWITCH ACTIVO · No más operaciones hoy. El proceso queda cerrado aunque aparezca otra oportunidad.":weekLosses()>=3?"LÍMITE SEMANAL · Ya alcanzaste 3 pérdidas esta semana. Prioridad: conservar capital.":"Máximo operativo: 1 operación, 2 pérdidas o −1.00% diario. Máximo 3 pérdidas por semana."}
 function render(){let [st,risk,desc,k]=state(),s=score(),range=mentalRange(k);$("#state").textContent=st;$("#risk").textContent=risk;$("#score").textContent=s===null?"—":s;$("#gaugeNum").textContent=s===null?"—":s;$("#desc").textContent=desc;$("#badge").textContent=k==="optimal"?"● 1% AUTORIZADO":k==="normal"?"● 0.50% AUTORIZADO":k==="caution"?"● 0.25% REDUCIDO":k==="pause"?"Ⅱ PAUSA":k==="blocked"?"× BLOQUEADO":"● EN ESPERA";$("#badge").style.color=k==="optimal"?"var(--green)":k==="normal"?"var(--green)":k==="caution"?"var(--orange)":k==="blocked"?"var(--red)":"#687783";$("#gauge").style.background=`conic-gradient(${k==="blocked"?"var(--red)":k==="caution"?"var(--orange)":k==="pause"?"#c8a85a":"var(--lime)"} ${k==="blocked"?"100":k==="pause"?"75":k==="caution"?"50":k==="normal"?"35":k==="optimal"?"20":"0"}%,#1c262d 0)`;$("#pnl").textContent=(pnl()>=0?"+":"")+pnl().toFixed(2)+"%";$("#pnl").className=pnl()<0?"loss":"";$("#losses").textContent=loss();$("#drawdown").textContent=dd().toFixed(2)+"%";$("#todayTrades").textContent=today().length;let a=avg();$("#process").textContent=a??"—";$("#processBar").style.width=(a||0)+"%";$("#processText").textContent=a===null?"Registra operaciones para medir tu proceso.":a>=85?"Tu ejecución está sólida. Mantén el proceso igual durante las pérdidas.":a>=65?"Hay variabilidad. Observa qué ocurre antes de tus peores trades.":"Tu proceso necesita atención aunque el resultado haya sido positivo.";$("#rules").textContent=D.trades.length?Math.round(D.trades.filter(t=>t.followed).length/D.trades.length*100)+"%":"—";$("#emotion").textContent=D.trades.length?Math.max(0,Math.round(100-(D.trades.reduce((a,t)=>a+(t.before+t.during+t.after)/3,0)/D.trades.length)*8))+"%":"—";let locked=k==="wait"||k==="blocked"||k==="pause"||dailyKill()||weekLosses()>=3;$("#lock").style.display=locked?"flex":"none";$("#tradeForm button[type=submit]").disabled=false;$("#lock b").textContent="AVISO DE RIESGO";$("#lock span").textContent="Este aviso no impide registrar operaciones. Respeta el riesgo autorizado antes de ejecutar en el mercado.";$("#formRisk").textContent="Riesgo sugerido: "+risk;renderFunding();rows();analytics();preview()}
-function rows(){let a=[...D.trades].reverse();$("#total").textContent=D.trades.length+" trades";$("#rows").innerHTML=a.slice(0,25).map(t=>`<tr><td>${t.date||"—"}<small class="trade-time">${t.time||""}</small></td><td>${t.image?`<img class="trade-thumb" src="${t.image}" alt="Captura del trade" data-img="${t.id}">`:`<span class="no-photo">—</span>`}</td><td class="${t.result}">${t.result==="win"?"GANADA":t.result==="loss"?"PERDIDA":"TABLAS"}</td><td class="${t.pnl>=0?"win":"loss"}">${t.pnl>=0?"+":""}${t.pnl.toFixed(2)}%</td><td>${t.risk!==null&&Number.isFinite(Number(t.risk))?Number(t.risk).toFixed(2)+"%":"—"}</td><td>${t.quality?String(t.quality).toUpperCase():"—"}</td><td>${t.process}/100</td><td>${esc(t.notes||"—")}</td><td><button class="review-trade" data-id="${t.id}" title="Revisar operación">↗</button><button class="delete-trade" data-id="${t.id}" title="Eliminar operación">×</button></td></tr>`).join("")||'<tr><td colspan="9">Aún no hay operaciones.</td></tr>';$$(".trade-thumb").forEach(im=>im.onclick=()=>openImage(im.src));$$(".review-trade").forEach(btn=>btn.onclick=()=>reviewTrade(btn.dataset.id));$$(".delete-trade").forEach(btn=>btn.onclick=()=>deleteTrade(btn.dataset.id))} 
+function importedTrades(){return D.trades.filter(t=>t.source==="match-trader"||t.matchTraderId).sort((a,b)=>(String(b.date||"")+" "+String(b.time||"")).localeCompare(String(a.date||"")+" "+String(a.time||"")))}
+function rows(){
+ const list=importedTrades();$("#total").textContent=list.length+" operaciones";
+ $("#tradeArchive").innerHTML=list.map(t=>`<article class="archive-trade">
+  <div class="archive-main">
+   <div class="archive-top"><b>${esc(t.symbol||"—")}</b><span class="${t.result==="win"?"win":t.result==="loss"?"loss":"be"}">${t.side==="buy"?"BUY":t.side==="sell"?"SELL":esc(t.side||"—")} · ${t.result==="win"?"GANADA":t.result==="loss"?"PÉRDIDA":"TABLAS"}</span></div>
+   <div class="archive-meta">${esc(t.date||"—")} · ${esc(t.time||"Hora CDMX no disponible")} · ID ${esc(t.matchTraderId||"—")}</div>
+   <div class="archive-pnl ${Number(t.pnlUsd)<0?"loss":"win"}">${Number(t.pnlUsd)<0?"−":"+"}$${Math.abs(Number(t.pnlUsd||0)).toFixed(2)} USD <small>(${Number(t.pnl||0)>=0?"+":""}${Number(t.pnl||0).toFixed(3)}%)</small></div>
+   <div class="archive-details">Volumen: ${t.volume??"—"} · Comisión informativa: ${t.commission==null?"—":Number(t.commission).toFixed(2)+" USD"} · ${esc(t.closeReason||"Cierre registrado")}</div>
+   <div class="archive-evidence">
+    <div>${t.image?`<img src="${t.image}" alt="TradingView" data-archive-image="1">`:'<span class="evidence-empty">SIN FOTO TRADINGVIEW</span>'}</div>
+    <div>${t.matchImage?`<img src="${t.matchImage}" alt="Match-Trader" data-archive-image="1">`:'<span class="evidence-empty">SIN FOTO MATCH-TRADER</span>'}</div>
+   </div>
+   <p class="archive-note">${esc(t.notes||"Sin nota añadida.")}</p>
+  </div>
+  <button class="btn archive-edit" type="button" data-edit-trade="${esc(t.id)}">EDITAR FOTOS / NOTA</button>
+ </article>`).join("")||'<div class="archive-empty">Todavía no hay operaciones importadas desde Match-Trader.</div>';
+ document.querySelectorAll("[data-edit-trade]").forEach(b=>b.onclick=()=>openTradeEditor(b.dataset.editTrade));
+ document.querySelectorAll("[data-archive-image]").forEach(im=>im.onclick=()=>openImage(im.src));
+}
 function deleteTrade(id){const trade=D.trades.find(t=>String(t.id)===String(id));if(!trade)return;const ok=confirm(`¿Eliminar esta operación de ${trade.time}?\\n\\nResultado: ${trade.result.toUpperCase()}\\nP&L: ${trade.pnl>=0?"+":""}${trade.pnl.toFixed(2)}%\\n\\nEsta acción no se puede deshacer.`);if(!ok)return;D.trades=D.trades.filter(t=>String(t.id)!==String(id));save();render()}
 function analytics(){let n=D.trades.length,w=D.trades.filter(t=>t.result==="win").length,a=avg();$("#atotal").textContent=n;$("#awin").textContent=n?Math.round(w/n*100)+"%":"0%";$("#aprocess").textContent=a===null?"—":a+"/100";let riskTrades=D.trades.filter(t=>t.risk!==null&&Number.isFinite(Number(t.risk)));$("#arisk").textContent=riskTrades.length?(riskTrades.reduce((x,t)=>x+Number(t.risk),0)/riskTrades.length).toFixed(2)+"%":"—";let title="Recopilando datos...",text="Después de varias operaciones aparecerán patrones.";if(n>=5){let bad=D.trades.filter(t=>!t.followed||t.fomo||t.revenge).length;if(bad/n>=.4){title="Tu ejecución es la principal variable";text="Hay demasiadas operaciones con FOMO, venganza o ruptura de reglas. Corrige eso antes de aumentar el riesgo."}else if(a>=85){title="Tu proceso es sólido";text="Tu prioridad es conservar el proceso durante una mala racha."}else{title="Reduce la variación de tu proceso";text="Tu ejecución cambia demasiado entre operaciones. Observa tus peores operaciones."}}$("#diag").textContent=title;$("#diagp").textContent=text;$("#bars").innerHTML=D.trades.slice(-20).map(t=>`<div class="bar ${t.pnl>=0?"pos":"neg"}" style="height:${Math.max(5,Math.min(100,Math.abs(t.pnl)*12+5))}%"></div>`).join("")}
 function preview(){let[s,r,d,k]=state();$("#resultTitle").textContent=s+" · "+mentalRangeSpan(k);$("#resultText").textContent="Riesgo autorizado: "+r+" — "+d}
@@ -517,105 +500,34 @@ function buildCheckin(){return{stress:+$('#stress').value,anxiety:+$('#anxiety')
 function checkinComplete(c){return c && ['recover','fomo','stable','ruleBreak','sleepDebt','distracted','acceptLoss','prove','tension','clearPlan','revenge'].every(k=>c[k]!==null)}function mentalAdvice(){let c=D.checkin,s=score();if(!c||s===null)return{level:"EN ESPERA",title:"Primero evalúa tu estado.",text:"El sistema convertirá tus respuestas en una recomendación concreta antes de autorizar riesgo.",actions:[]};let [st]=state(),acts=[];if(c.recover)acts.push(["No busques recuperar hoy","danger"]);if(c.revenge)acts.push(["Corta la sesión","danger"]);if(c.acceptLoss===false)acts.push(["Acepta el riesgo antes de entrar","danger"]);if(c.clearPlan===false)acts.push(["Define el gatillo exacto","warn"]);if(c.sleepDebt===false)acts.push(["Descansa antes de operar","warn"]);if(c.distracted)acts.push(["Resuelve / aparta la distracción","warn"]);if(c.fomo)acts.push(["Deja pasar la entrada si se va","warn"]);if(c.prove)acts.push(["No necesitas tener razón","warn"]);if(c.tension)acts.push(["Respira y baja activación","warn"]);if(!acts.length)acts.push(["Ejecuta solo tu plan","good"],["Acepta terminar en 0 trades","good"]);if(st==="BLOQUEADO")return{level:"NO OPERAR",title:"Tu estado necesita distancia del mercado.",text:"No intentes cambiar esta lectura buscando una entrada. El mejor movimiento ahora es salir de la ejecución y volver cuando recuperes estabilidad.",actions:acts};if(st==="PAUSAR")return{level:"PAUSA",title:"Reduce activación antes de decidir.",text:"Haz una pausa de 10–15 minutos, aléjate del gráfico y vuelve a evaluar. Si el estado no mejora, termina la sesión.",actions:acts};if(st==="PRECAUCIÓN")return{level:"RIESGO REDUCIDO",title:"Observa más de lo que ejecutas.",text:"Tu estado permite seguir mirando, pero no necesitas demostrar nada. Solo toma un setup excepcional y respeta el riesgo reducido.",actions:acts};if(st==="ÓPTIMO")return{level:"HASTA 1% AUTORIZADO",title:"Tu estado está en rango óptimo.",text:"Mentalmente estás en condiciones de asumir hasta 1% de riesgo. Eso no obliga a usarlo: la calidad del setup, el drawdown y las reglas de la cuenta siguen teniendo prioridad.",actions:acts.concat([["1% solo si el setup y el riesgo de cuenta lo justifican","good"]])};return{level:"MENTALMENTE APTO",title:"Tu estado está dentro de parámetros.",text:"No confundas estar bien con estar obligado a operar. Espera una oportunidad que cumpla tu protocolo completo.",actions:acts}}
 function renderAdvice(){let a=mentalAdvice();$("#adviceLevel").textContent=a.level;$("#adviceTitle").textContent=a.title;$("#adviceText").textContent=a.text;$("#adviceActions").innerHTML=a.actions.map(x=>`<span class="${x[1]}">${x[0]}</span>`).join("")}
 $("#saveCheck").onclick=()=>{let c=buildCheckin();if(!checkinComplete(c)){alert("Completa todas las preguntas YES / NO antes de calcular tu estado.");return;}D.checkin=c;save();render();renderAdvice();};
-let pendingImage="";
-function clearPhoto(){pendingImage="";$("#tradeImage").value="";$("#photoPreview").hidden=true;$("#photoPreview").removeAttribute("src");$("#photoPlaceholder").hidden=false;$("#removePhoto").hidden=true}
-function setPhoto(file){
-  if(!file)return;
-  if(!/^image\/(png|jpe?g|webp)$/i.test(file.type)){alert("Usa una imagen JPG, PNG o WEBP.");return}
-  if(file.size>12*1024*1024){alert("La captura pesa demasiado. Máximo 12 MB.");return}
-  const reader=new FileReader();
-  reader.onload=()=>{const img=new Image();img.onload=()=>{const max=1400;let w=img.width,h=img.height;if(Math.max(w,h)>max){const scale=max/Math.max(w,h);w=Math.round(w*scale);h=Math.round(h*scale)}const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);pendingImage=c.toDataURL("image/jpeg",.78);$("#photoPreview").src=pendingImage;$("#photoPreview").hidden=false;$("#photoPlaceholder").hidden=true;$("#removePhoto").hidden=false};img.src=reader.result};
-  reader.readAsDataURL(file);
-}
-$("#tradeImage").onchange=e=>setPhoto(e.target.files[0]);
-$("#removePhoto").onclick=clearPhoto;
-let pendingMatchImage="";
-function clearMatchPhoto(){pendingMatchImage="";$("#matchImage").value="";$("#matchPhotoPreview").hidden=true;$("#matchPhotoPreview").removeAttribute("src");$("#matchPhotoPlaceholder").hidden=false;$("#removeMatchPhoto").hidden=true}
-function setMatchPhoto(file){
+let editingTradeId=null,editTradingViewImage="",editMatchTraderImage="";
+function compressTradeImage(file,done){
  if(!file)return;
  if(!/^image\/(png|jpe?g|webp)$/i.test(file.type)||file.size>12*1024*1024){alert("Usa JPG, PNG o WEBP de máximo 12 MB.");return}
- const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*scale),h=Math.round(img.height*scale),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);pendingMatchImage=c.toDataURL("image/jpeg",.78);$("#matchPhotoPreview").src=pendingMatchImage;$("#matchPhotoPreview").hidden=false;$("#matchPhotoPlaceholder").hidden=true;$("#removeMatchPhoto").hidden=false};img.src=reader.result};reader.readAsDataURL(file);
+ const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1400/Math.max(img.width,img.height)),w=Math.round(img.width*scale),h=Math.round(img.height*scale),canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;canvas.getContext("2d").drawImage(img,0,0,w,h);done(canvas.toDataURL("image/jpeg",.78))};img.src=reader.result};reader.readAsDataURL(file);
 }
-$("#matchImage").onchange=e=>setMatchPhoto(e.target.files[0]);
-$("#removeMatchPhoto").onclick=clearMatchPhoto;
-const matchDrop=$("#matchPhotoDrop");["dragenter","dragover"].forEach(ev=>matchDrop.addEventListener(ev,e=>{e.preventDefault();matchDrop.classList.add("drag")}));["dragleave","drop"].forEach(ev=>matchDrop.addEventListener(ev,e=>{e.preventDefault();matchDrop.classList.remove("drag")}));matchDrop.addEventListener("drop",e=>setMatchPhoto(e.dataTransfer.files[0]));
-
-const drop=$("#photoDrop");["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("drag")}));["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("drag")}));drop.addEventListener("drop",e=>setPhoto(e.dataTransfer.files[0]));
-
-
-// IMPORT CENTER: client-side OCR; images stay in this browser until a trade is saved.
-let historyFiles=[];
-const historyInput=$("#historyImages"),ocrRun=$("#runOcr"),ocrStatus=$("#ocrStatus"),ocrText=$("#ocrText"),ocrThumbs=$("#ocrThumbs");
-historyInput.addEventListener("change",()=>{
-  historyFiles=[...historyInput.files].slice(0,8);
-  ocrThumbs.innerHTML="";
-  historyFiles.forEach(file=>{const img=document.createElement("img");img.alt=file.name;img.title=file.name;img.src=URL.createObjectURL(file);ocrThumbs.appendChild(img)});
-  ocrRun.disabled=!historyFiles.length;
-  ocrStatus.textContent=historyFiles.length+" captura(s) seleccionada(s).";
-});
-ocrRun.addEventListener("click",async()=>{
-  if(!historyFiles.length)return;
-  if(historyFiles.some(f=>f.size>12*1024*1024)){ocrStatus.textContent="Una captura supera el límite de 12 MB.";return}
-  ocrRun.disabled=true;ocrText.value="";
-  try{
-    if(!window.Tesseract){ocrStatus.textContent="Cargando motor OCR…";await new Promise((resolve,reject)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc)})}
-    const worker=await Tesseract.createWorker("eng");
-    let all=[];
-    for(let i=0;i<historyFiles.length;i++){
-      ocrStatus.textContent="Analizando captura "+(i+1)+" de "+historyFiles.length+"…";
-      const result=await worker.recognize(historyFiles[i]);
-      all.push("===== "+historyFiles[i].name+" =====\n"+(result.data.text||""));
-    }
-    await worker.terminate();
-    ocrText.value=all.join("\n\n");
-    const parsed=parseMatchTraderOCR(ocrText.value);
-    ocrStatus.textContent="OCR terminado. Datos reconocidos y prellenados cuando fue posible. Verifica importes y horarios CDMX antes de registrar.";
-  }catch(err){ocrStatus.textContent="No se pudo ejecutar el OCR. Comprueba tu conexión e inténtalo de nuevo.";console.error(err)}
-  finally{ocrRun.disabled=!historyFiles.length}
-});
-
-// Convert Match-Trader Dubai timestamps (Asia/Dubai) to Mexico City local time.
-function dubaiToCDMX(dateText,timeText){
-  const m=(dateText||"").match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);
-  if(!m||!timeText)return null;
-  const [,dd,mm,yyyy]=m, tm=timeText.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
-  if(!tm)return null;
-  const iso=yyyy+"-"+mm.padStart(2,"0")+"-"+dd.padStart(2,"0")+"T"+tm[1].padStart(2,"0")+":"+tm[2]+":"+(tm[3]||"00")+"+04:00";
-  const d=new Date(iso);if(Number.isNaN(d.getTime()))return null;
-  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(d);
-  const v=Object.fromEntries(parts.map(p=>[p.type,p.value]));
-  return {date:v.year+"-"+v.month+"-"+v.day,time:v.hour+":"+v.minute+":"+v.second};
+function openTradeEditor(id){
+ const t=D.trades.find(x=>String(x.id)===String(id));if(!t)return;
+ editingTradeId=String(id);editTradingViewImage=t.image||"";editMatchTraderImage=t.matchImage||"";
+ $("#editTradeTitle").textContent=(t.symbol||"TRADE")+" · "+(t.date||"")+" "+(t.time||"");
+ $("#editTradeNote").value=t.notes||"";
+ $("#editTradingViewPreview").src=editTradingViewImage;$("#editTradingViewPreview").hidden=!editTradingViewImage;
+ $("#editMatchTraderPreview").src=editMatchTraderImage;$("#editMatchTraderPreview").hidden=!editMatchTraderImage;
+ $("#editTradeModal").classList.add("open");
 }
-function parseMatchTraderOCR(text){
-  const clean=text.replace(/,/g,"").replace(/\s+/g," ");
-  const pick=(re)=>{const m=clean.match(re);return m?m[1]:null};
-  const openDate=pick(/Open Time\s*(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{4})/i);
-  const openTime=pick(/Open Time\s*\d{1,2}[/.\-]\d{1,2}[/.\-]\d{4}\s+(\d{1,2}:\d{2}(?::\d{2})?)/i);
-  const closeDate=pick(/Close Time\s*(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{4})/i);
-  const closeTime=pick(/Close Time\s*\d{1,2}[/.\-]\d{1,2}[/.\-]\d{4}\s+(\d{1,2}:\d{2}(?::\d{2})?)/i);
-  const open=openDate&&openTime?dubaiToCDMX(openDate,openTime):null;
-  const close=closeDate&&closeTime?dubaiToCDMX(closeDate,closeTime):null;
-  const symbol=pick(/(?:Details of\s+[A-Z0-9]+\s+)?([A-Z]{6})\s+(?:Buy|Sell)/i)||pick(/\b(EURUSD|GBPUSD|USDJPY|XAUUSD|AUDUSD|USDCAD|NZDUSD)\b/i);
-  const side=pick(/\b(Buy|Sell)\b/i);
-  const profit=pick(/Profit\s*(-?\d+(?:\.\d+)?)/i);
-  const volume=pick(/Volume\s*(\d+(?:\.\d+)?)/i);
-  const commission=pick(/Commission\s*(-?\d+(?:\.\d+)?)/i);
-  const reason=pick(/Reason\s*(SL|TP|Stop Loss|Take Profit|[A-Za-z]+)/i);
-  const openPrice=pick(/Open Price\s*(\d+(?:\.\d+)?)/i);
-  const closePrice=pick(/Close Price\s*(\d+(?:\.\d+)?)/i);
-  const stop=pick(/Stop Loss\s*(\d+(?:\.\d+)?)/i);
-  const target=pick(/Take Profit\s*(\d+(?:\.\d+)?)/i);
-  if(symbol)$("#tradeSymbol").value=symbol.toUpperCase();
-  if(side)$("#tradeSide").value=side.toLowerCase();
-  if(profit!==null){$("#tpnlUsd").value=Number(profit);$("#tpnl").value=(Number(profit)/100).toFixed(2);$("#tr").value=Number(profit)>0?"win":Number(profit)<0?"loss":"be"}
-  if(open)$("#tradeDate").value=open.date;
-  const meta=[open?"Apertura CDMX: "+open.date+" "+open.time:null,close?"Cierre CDMX: "+close.date+" "+close.time:null,volume?"Volumen: "+volume:null,openPrice?"Open: "+openPrice:null,closePrice?"Close: "+closePrice:null,stop?"SL: "+stop:null,target?"TP: "+target:null,commission?"Comisión: "+commission:null,reason?"Motivo: "+reason:null].filter(Boolean);
-  if(meta.length)$("#notes").value=[$("#notes").value.trim(),meta.join(" · ")].filter(Boolean).join("\n");
-  return {open,close,volume,commission,reason,openPrice,closePrice};
-}
-$("#tpnlUsd").addEventListener("input",()=>{$("#tpnl").value=(Number($("#tpnlUsd").value||0)/100).toFixed(2)});
-const localTradeDate=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};$("#tradeDate").value=localTradeDate();
-$("#tradeForm").onsubmit=e=>{e.preventDefault();let[,risk]=state();if(risk==="0%"||risk==="—"||dailyKill()||weekLosses()>=3||$("#quality").value==="gamma"){console.warn("Registro guardado para revisión; la autorización de ejecución no está activa o el setup es GAMMA.");}let t={id:Date.now(),date:$("#tradeDate").value||localTradeDate(),time:new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",timeZone:"America/Mexico_City"}),result:$("#tr").value,symbol:$("#tradeSymbol").value.trim().toUpperCase(),side:$("#tradeSide").value,risk:null,pnl:+$("#tpnl").value,pnlUsd:+$("#tpnlUsd").value,before:+$("#before").value,during:+$("#during").value,after:+$("#after").value,followed:$("#followed").checked,fomo:$("#tfomo").checked,revenge:$("#revenge").checked,notes:$("#notes").value.trim(),image:pendingImage,matchImage:pendingMatchImage,phase:+$("#phase").value,quality:$("#quality").value};t.process=ps(t);D.trades.push(t);D.checkin=null;save();e.target.reset();$("#tradeDate").value=localTradeDate();$("#followed").checked=true;$("#quality").value="alpha";clearPhoto();clearMatchPhoto();render()};
+function closeTradeEditor(){$("#editTradeModal").classList.remove("open");editingTradeId=null}
+$("#editTradingViewFile").onchange=e=>compressTradeImage(e.target.files[0],src=>{editTradingViewImage=src;$("#editTradingViewPreview").src=src;$("#editTradingViewPreview").hidden=false});
+$("#editMatchTraderFile").onchange=e=>compressTradeImage(e.target.files[0],src=>{editMatchTraderImage=src;$("#editMatchTraderPreview").src=src;$("#editMatchTraderPreview").hidden=false});
+$("#removeEditTradingView").onclick=()=>{editTradingViewImage="";$("#editTradingViewPreview").removeAttribute("src");$("#editTradingViewPreview").hidden=true;$("#editTradingViewFile").value=""};
+$("#removeEditMatchTrader").onclick=()=>{editMatchTraderImage="";$("#editMatchTraderPreview").removeAttribute("src");$("#editMatchTraderPreview").hidden=true;$("#editMatchTraderFile").value=""};
+$("#closeTradeEditor").onclick=closeTradeEditor;
+$("#editTradeModal").onclick=e=>{if(e.target.id==="editTradeModal")closeTradeEditor()};
+$("#saveTradeEvidence").onclick=async()=>{
+ const t=D.trades.find(x=>String(x.id)===editingTradeId);if(!t)return;
+ t.image=editTradingViewImage;t.matchImage=editMatchTraderImage;t.notes=$("#editTradeNote").value.trim();
+ save();render();closeTradeEditor();
+};
+$("#tradeImportNow").onclick=()=>$("#matchTraderImport").click();
 $("#export").onclick=()=>{let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:"application/json"}));a.download="Unknow OS-backup.json";a.click()};
 $("#import").onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{D=JSON.parse(r.result);save();render();alert("Backup importado correctamente.")}catch{alert("Backup inválido.")}};r.readAsText(f)};
 $("#reset").onclick=()=>{if(confirm("¿Borrar todo el historial local?")){D={checkin:null,trades:[],fundingPhase:1};save();render()}};
@@ -686,6 +598,17 @@ document.getElementById("closeReview").onclick=()=>document.getElementById("revi
 document.getElementById("reviewModal").onclick=e=>{if(e.target.id==="reviewModal")e.currentTarget.classList.remove("open")};
 </script>
 
+<div id="editTradeModal" class="review-modal">
+ <div class="review-panel trade-editor-panel">
+  <button id="closeTradeEditor" class="review-close" type="button">×</button>
+  <div class="eyebrow">MATCH-TRADER / TRADE EVIDENCE</div><h2 id="editTradeTitle">EDITAR OPERACIÓN</h2>
+  <p>Los datos de ejecución son originales y no se editan aquí. Solo puedes añadir o actualizar evidencia y nota.</p>
+  <div class="edit-evidence-block"><b>TRADINGVIEW · GRÁFICO</b><label class="upload-btn" for="editTradingViewFile">SUBIR / CAMBIAR FOTO</label><input id="editTradingViewFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><img id="editTradingViewPreview" class="edit-evidence-preview" hidden><button id="removeEditTradingView" class="btn" type="button">QUITAR FOTO</button></div>
+  <div class="edit-evidence-block"><b>MATCH-TRADER · DETALLES</b><label class="upload-btn" for="editMatchTraderFile">SUBIR / CAMBIAR FOTO</label><input id="editMatchTraderFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><img id="editMatchTraderPreview" class="edit-evidence-preview" hidden><button id="removeEditMatchTrader" class="btn" type="button">QUITAR FOTO</button></div>
+  <label class="edit-note-label">NOTA / ANÁLISIS<textarea id="editTradeNote" rows="5" placeholder="Contexto, ejecución, qué aprendiste..."></textarea></label>
+  <button id="saveTradeEvidence" class="btn primary full" type="button">GUARDAR EVIDENCIA Y NOTA</button>
+ </div>
+</div>
 <button id="cloudLaunch" class="cloud-launch" type="button"><span id="cloudDot" class="cloud-dot"></span><span id="cloudLabel">CLOUD OFFLINE</span></button>
 <div id="cloudModal" class="cloud-modal">
   <div class="cloud-panel">
