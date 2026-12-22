@@ -61,7 +61,9 @@ input[type=range]{accent-color:#eee}
 .unknow-tag{font-family:ui-monospace,Consolas,monospace;font-size:7px;letter-spacing:.2em;color:#555;margin:-9px 0 13px;animation:flicker 5s infinite}@keyframes flicker{0%,92%,100%{opacity:1}94%{opacity:.35}96%{opacity:.8}}
 .quote-card{position:relative;min-height:150px;overflow:hidden}.quote-card:after{content:"Unknow";position:absolute;right:-8px;bottom:-25px;font-size:58px;font-weight:950;letter-spacing:-.08em;color:#151515;pointer-events:none}.quote-mark{font-family:Georgia,serif;font-size:48px;line-height:.7;color:#777;margin:4px 0 5px}.quote-card h3{max-width:560px;font-size:17px;line-height:1.25;letter-spacing:-.035em;margin:0;position:relative;z-index:1}.quote-line{height:1px;width:48px;background:#777;margin:14px 0 8px}.quote-card small{font-size:7px;color:#555;letter-spacing:.2em}
 .watch-status{display:flex;align-items:center;gap:8px;margin-top:17px;font-family:ui-monospace,Consolas,monospace}.watch-status b{font-size:8px;letter-spacing:.13em}.watch-status small{color:#555;font-size:7px;letter-spacing:.12em}.watch-dot{width:5px;height:5px;border-radius:50%;background:#777;box-shadow:0 0 10px #aaa}.watch-active .watch-dot{background:#fff;box-shadow:0 0 14px #fff;animation:pulse 1.5s infinite}
-\n.field-hint{display:block;color:#777;font-size:9px;margin-top:5px;line-height:1.4}\n#tpnl[readonly]{opacity:.8;cursor:default}\n.trade-time{display:block;color:#777;font-size:9px;margin-top:3px}\n</style>
+\n.field-hint{display:block;color:#777;font-size:9px;margin-top:5px;line-height:1.4}\n#tpnl[readonly]{opacity:.8;cursor:default}\n.trade-time{display:block;color:#777;font-size:9px;margin-top:3px}\n#ocrThumbs img{width:86px;height:58px;object-fit:cover;border:1px solid #333;border-radius:6px;filter:grayscale(1)}
+#ocrText{min-height:110px;resize:vertical}
+</style>
 <style>
 :root{--bg:#030303;--panel:#090909;--panel2:#101010;--line:#242424;--text:#f4f4f4;--muted:#858585;--dim:#4b4b4b;--lime:#f2f2f2;--green:#f4f4f4;--red:#8d8d8d;--orange:#bdbdbd;--blue:#ffffff}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#05070a;color:var(--text);
@@ -375,9 +377,21 @@ input[type=range],.ritual-list input{accent-color:#eee}
 
 <section class="page" id="trades">
 <div class="intro"><small>03 / REGISTRO DE OPERACIONES</small><h2>Registra la operación.</h2><p>El resultado es secundario. Aquí medimos si ejecutaste como el trader que quieres ser.</p></div>
-<div class="lock" id="lock"><b>⛔ TRADING LOCKED</b><span>Haz un check-in válido para poder registrar una operación.</span></div>
+<div class="card" id="importCenter" style="margin-bottom:12px">
+  <div class="head"><div><div class="eyebrow">IMPORT CENTER / OCR</div><h3>Importar historial desde capturas</h3></div><strong>IMG → DATA</strong></div>
+  <p>Sube una o varias capturas de Match-Trader. El OCR extrae el texto visible para ayudarte a preparar los registros. Revisa siempre los datos antes de guardarlos; las capturas de TradingView sirven como evidencia, no como historial de ejecuciones.</p>
+  <label class="upload-btn" for="historyImages">+ SUBIR CAPTURAS</label>
+  <input id="historyImages" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+  <div id="ocrStatus" class="field-hint" aria-live="polite">Esperando capturas · JPG, PNG o WEBP · Máximo 8 imágenes de 12 MB cada una.</div>
+  <div id="ocrThumbs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
+  <button class="btn primary full" type="button" id="runOcr" disabled>ANALIZAR CAPTURAS ↗</button>
+  <label style="display:block;margin-top:14px;font-size:8px;color:#888;letter-spacing:.12em">TEXTO RECONOCIDO · REVISA ANTES DE USAR
+    <textarea id="ocrText" rows="6" placeholder="El texto detectado aparecerá aquí. Puedes corregirlo o copiarlo para revisar las operaciones." style="display:block;width:100%;margin-top:7px;background:#070b0f;border:1px solid #26323a;border-radius:6px;color:#e2e9ed;padding:10px"></textarea>
+  </label>
+  <p class="field-hint">El OCR no confirma por sí solo el número de operaciones ni sus resultados. Después de revisar el texto, registra cada operación en el formulario de abajo. La importación masiva estructurada se habilitará cuando validemos los formatos reales de tu historial.</p>
+</div><div class="lock" id="lock"><b>⛔ TRADING LOCKED</b><span>Haz un check-in válido para poder registrar una operación.</span></div>
 <form class="card trade" id="tradeForm"><div class="head"><div><div class="eyebrow">NUEVA OPERACIÓN</div><h3>Registrar operación</h3></div><strong id="formRisk">Risk —</strong></div>
-<div class="formgrid"><label>FECHA DEL TRADE<input id="tradeDate" type="date" required></label><label>RESULTADO<select id="tr"><option value="win">GANADA</option><option value="loss">PERDIDA</option><option value="be">TABLAS</option></select></label><label>BENEFICIO / PÉRDIDA USD<input id="tpnlUsd" type="number" step=".01" placeholder="Ej. 250 o -150"></label><label>P&L %<input id="tpnl" type="number" step=".01" value="0" readonly><small class="field-hint">Calculado sobre una cuenta de $10,000 USD</small></label><label>FASE DE FONDEO<select id="phase"><option value="1">FASE 1 · 10K</option><option value="2">FASE 2 · 10K</option><option value="3">REAL · 10K</option></select></label>
+<div class="formgrid"><label>FECHA DEL TRADE<input id="tradeDate" type="date" required></label><label>INSTRUMENTO<input id="tradeSymbol" type="text" placeholder="EURUSD"></label><label>DIRECCIÓN<select id="tradeSide"><option value="buy">BUY · COMPRA</option><option value="sell">SELL · VENTA</option></select></label><label>RESULTADO<select id="tr"><option value="win">GANADA</option><option value="loss">PERDIDA</option><option value="be">TABLAS</option></select></label><label>BENEFICIO / PÉRDIDA USD<input id="tpnlUsd" type="number" step=".01" placeholder="Ej. 250 o -150"></label><label>P&L %<input id="tpnl" type="number" step=".01" value="0" readonly><small class="field-hint">Calculado sobre una cuenta de $10,000 USD</small></label><label>FASE DE FONDEO<select id="phase"><option value="1">FASE 1 · 10K</option><option value="2">FASE 2 · 10K</option><option value="3">REAL · 10K</option></select></label>
 <label>CALIDAD DEL SETUP<select id="quality"><option value="alpha">ALPHA · ALTA</option><option value="beta">BETA · MEDIA</option><option value="gamma">GAMMA · BAJA</option></select></label></div>
 <div class="formgrid"><label>EMOCIÓN ANTES<input id="before" type="number" min="1" max="10" value="3"></label><label>EMOCIÓN DURANTE<input id="during" type="number" min="1" max="10" value="3"></label><label>EMOCIÓN DESPUÉS<input id="after" type="number" min="1" max="10" value="3"></label></div>
 <div class="checks"><label><input id="followed" type="checkbox" checked> SEGUÍ EL PLAN</label><label><input id="tfomo" type="checkbox"> FOMO</label><label><input id="revenge" type="checkbox"> VENGANZA</label></div>
@@ -507,9 +521,39 @@ $("#tradeImage").onchange=e=>setPhoto(e.target.files[0]);
 $("#removePhoto").onclick=clearPhoto;
 const drop=$("#photoDrop");["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("drag")}));["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("drag")}));drop.addEventListener("drop",e=>setPhoto(e.dataTransfer.files[0]));
 
+
+// IMPORT CENTER: client-side OCR; images stay in this browser until a trade is saved.
+let historyFiles=[];
+const historyInput=$("#historyImages"),ocrRun=$("#runOcr"),ocrStatus=$("#ocrStatus"),ocrText=$("#ocrText"),ocrThumbs=$("#ocrThumbs");
+historyInput.addEventListener("change",()=>{
+  historyFiles=[...historyInput.files].slice(0,8);
+  ocrThumbs.innerHTML="";
+  historyFiles.forEach(file=>{const img=document.createElement("img");img.alt=file.name;img.title=file.name;img.src=URL.createObjectURL(file);ocrThumbs.appendChild(img)});
+  ocrRun.disabled=!historyFiles.length;
+  ocrStatus.textContent=historyFiles.length+" captura(s) seleccionada(s).";
+});
+ocrRun.addEventListener("click",async()=>{
+  if(!historyFiles.length)return;
+  if(historyFiles.some(f=>f.size>12*1024*1024)){ocrStatus.textContent="Una captura supera el límite de 12 MB.";return}
+  ocrRun.disabled=true;ocrText.value="";
+  try{
+    if(!window.Tesseract){ocrStatus.textContent="Cargando motor OCR…";await new Promise((resolve,reject)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc)})}
+    const worker=await Tesseract.createWorker("eng");
+    let all=[];
+    for(let i=0;i<historyFiles.length;i++){
+      ocrStatus.textContent="Analizando captura "+(i+1)+" de "+historyFiles.length+"…";
+      const result=await worker.recognize(historyFiles[i]);
+      all.push("===== "+historyFiles[i].name+" =====\n"+(result.data.text||""));
+    }
+    await worker.terminate();
+    ocrText.value=all.join("\n\n");
+    ocrStatus.textContent="OCR terminado. "+historyFiles.length+" captura(s) procesada(s). Revisa el texto antes de registrar.";
+  }catch(err){ocrStatus.textContent="No se pudo ejecutar el OCR. Comprueba tu conexión e inténtalo de nuevo.";console.error(err)}
+  finally{ocrRun.disabled=!historyFiles.length}
+});
 $("#tpnlUsd").addEventListener("input",()=>{$("#tpnl").value=(Number($("#tpnlUsd").value||0)/100).toFixed(2)});
 const localTradeDate=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};$("#tradeDate").value=localTradeDate();
-$("#tradeForm").onsubmit=e=>{e.preventDefault();let[,risk]=state();if(risk==="0%"||risk==="—"||dailyKill()||weekLosses()>=3||$("#quality").value==="gamma"){console.warn("Registro guardado para revisión; la autorización de ejecución no está activa o el setup es GAMMA.");}let t={id:Date.now(),date:$("#tradeDate").value||localTradeDate(),time:new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}),result:$("#tr").value,risk:null,pnl:+$("#tpnl").value,pnlUsd:+$("#tpnlUsd").value,before:+$("#before").value,during:+$("#during").value,after:+$("#after").value,followed:$("#followed").checked,fomo:$("#tfomo").checked,revenge:$("#revenge").checked,notes:$("#notes").value.trim(),image:pendingImage,phase:+$("#phase").value,quality:$("#quality").value};t.process=ps(t);D.trades.push(t);D.checkin=null;save();e.target.reset();$("#tradeDate").value=localTradeDate();$("#followed").checked=true;$("#quality").value="alpha";clearPhoto();render()};
+$("#tradeForm").onsubmit=e=>{e.preventDefault();let[,risk]=state();if(risk==="0%"||risk==="—"||dailyKill()||weekLosses()>=3||$("#quality").value==="gamma"){console.warn("Registro guardado para revisión; la autorización de ejecución no está activa o el setup es GAMMA.");}let t={id:Date.now(),date:$("#tradeDate").value||localTradeDate(),time:new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}),result:$("#tr").value,symbol:$("#tradeSymbol").value.trim().toUpperCase(),side:$("#tradeSide").value,risk:null,pnl:+$("#tpnl").value,pnlUsd:+$("#tpnlUsd").value,before:+$("#before").value,during:+$("#during").value,after:+$("#after").value,followed:$("#followed").checked,fomo:$("#tfomo").checked,revenge:$("#revenge").checked,notes:$("#notes").value.trim(),image:pendingImage,phase:+$("#phase").value,quality:$("#quality").value};t.process=ps(t);D.trades.push(t);D.checkin=null;save();e.target.reset();$("#tradeDate").value=localTradeDate();$("#followed").checked=true;$("#quality").value="alpha";clearPhoto();render()};
 $("#export").onclick=()=>{let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:"application/json"}));a.download="Unknow OS-backup.json";a.click()};
 $("#import").onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{D=JSON.parse(r.result);save();render();alert("Backup importado correctamente.")}catch{alert("Backup inválido.")}};r.readAsText(f)};
 $("#reset").onclick=()=>{if(confirm("¿Borrar todo el historial local?")){D={checkin:null,trades:[],fundingPhase:1};save();render()}};
