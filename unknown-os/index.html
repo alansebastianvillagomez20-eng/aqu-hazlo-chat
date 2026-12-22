@@ -681,20 +681,33 @@ document.getElementById("reviewModal").onclick=e=>{if(e.target.id==="reviewModal
   async function hydrateCloud(){
     if(!cloudUser)return;
     cloudHydrating=true;cstate(true,"CLOUD LOADING");cmsg("Cargando tu instancia...");
-    const {data,error}=await cloudClient.from("unknown_os_data").select("payload").eq("user_id",cloudUser.id).maybeSingle();
-    if(error){cloudHydrating=false;cstate(false,"CLOUD ERROR");cmsg("Error Supabase: "+error.message+" · Código: "+(error.code||"N/A"));return}
-    if(data&&data.payload){
-      const cloudData=data.payload||{};
-      const hasLocal=(Array.isArray(D.trades)&&D.trades.length)||D.checkin;
-      D=hasLocal?mergeCloud(D,cloudData):{checkin:null,trades:[],fundingPhase:1,...cloudData};
-      localWrite();render();
-      if(hasLocal)await cloudSaveNow();
-    }else if((D.trades&&D.trades.length)||D.checkin){
-      await cloudSaveNow();
+    let timeoutId;
+    try{
+      const request=cloudClient.from("unknown_os_data").select("payload").eq("user_id",cloudUser.id).maybeSingle();
+      const timeout=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error("Supabase tardó más de 15 segundos. Revisa tu conexión e inténtalo de nuevo.")),15000)});
+      const {data,error}=await Promise.race([request,timeout]);
+      if(error)throw error;
+      if(data&&data.payload){
+        const cloudData=data.payload||{};
+        const hasLocal=(Array.isArray(D.trades)&&D.trades.length)||D.checkin;
+        D=hasLocal?mergeCloud(D,cloudData):{checkin:null,trades:[],fundingPhase:1,...cloudData};
+        localWrite();render();
+        if(hasLocal)await cloudSaveNow();
+      }else if((D.trades&&D.trades.length)||D.checkin){
+        await cloudSaveNow();
+      }
+      cstate(true,"CLOUD SYNCED");cmsg("Instancia conectada · datos sincronizados.");
+      return true;
+    }catch(error){
+      cstate(false,"CLOUD ERROR");
+      cmsg("No se pudo cargar la nube: "+(error?.message||"Error desconocido")+". Tus datos locales no se borraron.");
+      return false;
+    }finally{
+      clearTimeout(timeoutId);
+      cloudHydrating=false;
     }
-    cloudHydrating=false;cstate(true,"CLOUD SYNCED");cmsg("Instancia conectada · datos sincronizados.");
   }
-  async function openSession(){
+  function openSession(){
     const {data}=await cloudClient.auth.getSession();
     if(data&&data.session){cloudUser=data.session.user;document.getElementById("cloudUserEmail").textContent=cloudUser.email||"PRIVATE USER";document.getElementById("cloudUser").style.display="block";await hydrateCloud()}
     else cstate(false,"CLOUD OFFLINE");
